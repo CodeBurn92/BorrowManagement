@@ -1,0 +1,58 @@
+﻿<div class="container mt-4">
+	<div class="card shadow-sm">
+		<h4 class="mt-0">Book Purchase Master</h4>
+	</div>
+	<div class="card-body">
+		<div class="row g-3">
+			<div class="col-md-4">
+				<label class="form-label">Customer Name</label>
+				<input type="hidden" id="BorrowId" />
+				<select class="form-select" id="idCustomerId">
+					<option value="" selected disabled>--Select Customer--</option>
+				</select>
+			</div>
+			<div class="col-md-4">
+				<label class="form-label">Book Name</label>
+				<select id="idBookId" class="form-select">
+					<option value="" selected disabled>--Select Book--</option>
+				</select>
+			</div>
+			<div class="col-md-4">
+				<label class="form-label">Price</label>
+				<input type="number" class="form-control" id="idPrice" readonly/>
+			</div>
+			<div class="col-md-2">
+				<input type="checkbox" class="form-check-input" id="idstatus" onclick="ReturnBook()" />
+				<label class="form-check-label">Return Book</label>
+			</div>
+		</div>
+		<div class="mt-3">
+			<button type="button" id="btnSave" class="btn btn-success">Pay</button>
+			<button type="reset" id="btnreset" class="btn btn-secondary">Clear</button>
+			<button type="button" id="isShowDetail" class="btn btn-primary">Show Detail</button>
+		</div>
+		<br />
+		<hr />
+		<div class="table-responsive">
+			<table class="table table-bordered table-hover">
+				<thead class="table-dark">
+					<tr>
+						<th>Custmer Name</th>
+						<th>Book Name</th>
+						<th>Purchase Count</th>
+						<th>Price</th>
+						<th>Purchase Date</th>
+						<th>Return Date</th>
+						<th>Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody id="tablebody">
+
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+			<script src="~/js/BorrowMaster.js"></script>
