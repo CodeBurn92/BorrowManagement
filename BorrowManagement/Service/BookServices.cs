@@ -1,20 +1,20 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using BorrowManagement.Models;
 
 namespace BorrowManagement.Service
 {
     public class BookServices:IBookService
     {
-        public readonly IBookRepo BookRepo_;
-        public BookServices(IBookRepo BookRepo)
+        private readonly IBookRepo _bookRepo;
+
+        public BookServices(IBookRepo bookRepo)
         {
-            BookRepo_ = BookRepo;
+            _bookRepo = bookRepo;
         }
 
-        public async Task<int> SaveBook(BookDto Book)
+        public async Task<int> SaveBook(BookDto book)
         {
-            var response = await BookRepo_.SaveBook(Book);
-            return response;
+            return await _bookRepo.SaveBook(book);
         }
     }
 }

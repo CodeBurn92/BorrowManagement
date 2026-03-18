@@ -1,29 +1,30 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using BorrowManagement.Models;
 
 namespace BorrowManagement.Service
 {
     public class BorrowService : IBorrowService
     {
-        public readonly IBorrowRepo BorrowRepo_;
-        public BorrowService(IBorrowRepo BorrowRepo)
+        private readonly IBorrowRepo _borrowRepo;
+
+        public BorrowService(IBorrowRepo borrowRepo)
         {
-            BorrowRepo_ = BorrowRepo;
+            _borrowRepo = borrowRepo;
         }
-        public async Task<ReturnMessage> ReturnBook(int? UserId, int? BookId, bool? ReturnCheck)
+
+        public async Task<ReturnMessage> ReturnBook(int? userId, int? bookId, bool? returnCheck)
         {
-            var Reponse = await BorrowRepo_.ReturnBook(UserId, BookId, ReturnCheck);
-            return Reponse;
+            return await _borrowRepo.ReturnBook(userId, bookId, returnCheck);
         }
 
         public async Task<IEnumerable<dynamic>> GetCustomerData()
         {
-            return await BorrowRepo_.GetCustomerData();
+            return await _borrowRepo.GetCustomerData();
         }
 
         public async Task<IEnumerable<dynamic>> GetBookData()
         {
-            return await BorrowRepo_.GetBookData();
+            return await _borrowRepo.GetBookData();
         }
     }
 }

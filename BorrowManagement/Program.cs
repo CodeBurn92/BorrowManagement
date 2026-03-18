@@ -1,6 +1,6 @@
-using System.Security.Cryptography;
 using System.Text;
 using BorrowManagement.Interface;
+using BorrowManagement.Mapper;
 using BorrowManagement.Migration;
 using BorrowManagement.NewFolder;
 using BorrowManagement.Repository;
@@ -12,14 +12,15 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
-
-builder.Services.AddDbContext<EfMigration>(option => option.UseSqlServer(builder.Configuration.GetConnectionString("Connection")));
-
-builder.Services.AddControllers(option =>
+builder.Services.AddControllersWithViews(options =>
 {
-    option.Filters.Add<GlobalResponse>();
+    options.Filters.Add<GlobalResponse>();
 });
+
+builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+builder.Services.AddDbContext<EfMigration>(option =>
+    option.UseSqlServer(builder.Configuration.GetConnectionString("Connection")));
 
 builder.Services.AddAuthentication(option =>
 {
@@ -41,6 +42,8 @@ builder.Services.AddAuthentication(option =>
 
 builder.Services.AddScoped<ICustomerService, CustomerServices>();
 builder.Services.AddScoped<ICustomerRepo, CustomerRepo>();
+builder.Services.AddScoped<IBookService, BookServices>();
+builder.Services.AddScoped<IBookRepo, BookRepository>();
 builder.Services.AddScoped<IBorrowService, BorrowService>();
 builder.Services.AddScoped<IBorrowRepo, BorrowRepo>();
 
@@ -59,6 +62,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

@@ -1,14 +1,15 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BorrowManagement.Controllers
 {
     public class BorrowController : Controller
     {
-        public readonly IBorrowService Borrowservice_;
-        public BorrowController(IBorrowService BorrowService)
+        private readonly IBorrowService _borrowService;
+
+        public BorrowController(IBorrowService borrowService)
         {
-            Borrowservice_ = BorrowService;
+            _borrowService = borrowService;
         }
         public IActionResult BorrowUI()
         {
@@ -16,12 +17,12 @@ namespace BorrowManagement.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> CheckReturnBook(int CustomerId, int BookId, bool CheckId)
+        public async Task<IActionResult> CheckReturnBook(int customerId, int bookId, bool checkId)
         {
             try
             {
-                var ReturnResponse = await Borrowservice_.ReturnBook(CustomerId, BookId, CheckId);
-                return Ok(ReturnResponse);
+                var returnResponse = await _borrowService.ReturnBook(customerId, bookId, checkId);
+                return Ok(returnResponse);
             }
             catch (Exception ex)
             {
@@ -38,7 +39,7 @@ namespace BorrowManagement.Controllers
         {
             try
             {
-                var Response = await Borrowservice_.GetCustomerData();
+                var Response = await _borrowService.GetCustomerData();
                 return Ok(Response);
             }
             catch (Exception ex)
@@ -55,7 +56,7 @@ namespace BorrowManagement.Controllers
         {
             try
             {
-                var Response = await Borrowservice_.GetBookData();
+                var Response = await _borrowService.GetBookData();
                 return Ok(Response);
             }
             catch (Exception ex)

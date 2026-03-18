@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using BorrowManagement.Interface;
 using BorrowManagement.Migration;
 using BorrowManagement.Models;
@@ -9,38 +9,43 @@ namespace BorrowManagement.Repository
 {
     public class BorrowRepo : IBorrowRepo
     {
-        public readonly EfMigration EfMigration_;
-        public BorrowRepo(EfMigration EfMigration)
+        private readonly EfMigration _dbContext;
+
+        public BorrowRepo(EfMigration dbContext)
         {
-            EfMigration_ = EfMigration;
+            _dbContext = dbContext;
         }
-        public async Task<ReturnMessage> ReturnBook(int? UserId, int? BookId, bool? ReturnCheck)
+
+        public async Task<ReturnMessage> ReturnBook(int? userId, int? bookId, bool? returnCheck)
         {
-            if (!UserId.HasValue && !BookId.HasValue && !ReturnCheck.HasValue)
+            if (!userId.HasValue || !bookId.HasValue || !returnCheck.HasValue)
             {
-                return new ReturnMessage();
+                throw new ArgumentException("CustomerId, BookId and ReturnCheck are required.");
             }
-            string SpName = "Exec Sp_CheckReturnBook @ReturnCheckId,@CustomerId,@BookId,@ReturnStatus OUTPUT,@ReturnMessage OUTPUT,@GetPenaltyAmount OUTPUT,@BuyDateTime OUTPUT";
-            var SqlParameter = new[]
+
+            const string spName = "Exec Sp_CheckReturnBook @ReturnCheckId,@CustomerId,@BookId,@ReturnStatus OUTPUT,@ReturnMessage OUTPUT,@GetPenaltyAmount OUTPUT,@BuyDateTime OUTPUT";
+
+            var sqlParameters = new[]
             {
                 new SqlParameter("@ReturnCheckId", SqlDbType.Int)
                 {
-                    Value = (bool)ReturnCheck ? 1 :0
+                    Value = returnCheck.Value ? 1 : 0
                 },
                 new SqlParameter("@CustomerId", SqlDbType.Int)
                 {
-                    Value = UserId
+                    Value = userId
                 },
                 new SqlParameter("@BookId", SqlDbType.Int)
                 {
-                    Value = BookId
+                    Value = bookId
                 },
                 new SqlParameter("@ReturnStatus", SqlDbType.Int)
                 {
-                    Value = ParameterDirection.Output
+                    Direction = ParameterDirection.Output
                 },
-                new SqlParameter("@ReturnMessage", SqlDbType.NVarChar)
+                new SqlParameter("@ReturnMessage", SqlDbType.NVarChar, 500)
                 {
+                    Size = 500,
                     Direction = ParameterDirection.Output
                 },
                 new SqlParameter("@GetPenaltyAmount", SqlDbType.Decimal)
@@ -51,39 +56,45 @@ namespace BorrowManagement.Repository
                 },
                 new SqlParameter("@BuyDateTime", SqlDbType.DateTime)
                 {
-                    Value = ParameterDirection.Output
+                    Direction = ParameterDirection.Output
                 }
             };
-            await EfMigration_.Database.ExecuteSqlRawAsync(SpName, SqlParameter);
 
-            var ReturnMessage = new ReturnMessage()
+            await _dbContext.Database.ExecuteSqlRawAsync(spName, sqlParameters);
+
+            var result = new ReturnMessage
             {
-                ReturnStatus = SqlParameter[3].Value != DBNull.Value ? (int)SqlParameter[3].Value : 0,
-                Message = SqlParameter[4].Value != DBNull.Value ? (string?)SqlParameter[4].Value : "",
-                PayOrPenaltyMoney = SqlParameter[5].Value != DBNull.Value ? (decimal)SqlParameter[5].Value : 0,
-                BuyDateTime = SqlParameter[6].Value != DBNull.Value ? (DateTime?)SqlParameter[6].Value : null
+                ReturnStatus = sqlParameters[3].Value != DBNull.Value ? (int)sqlParameters[3].Value : 0,
+                Message = sqlParameters[4].Value != DBNull.Value ? (string?)sqlParameters[4].Value : string.Empty,
+                PayOrPenaltyMoney = sqlParameters[5].Value != DBNull.Value ? (decimal)sqlParameters[5].Value : 0,
+                BuyDateTime = sqlParameters[6].Value != DBNull.Value ? (DateTime?)sqlParameters[6].Value : null
             };
-            if (ReturnMessage.ReturnStatus == 1 && ReturnMessage.BuyDateTime.HasValue)
+
+            if (result.ReturnStatus == 1 && result.BuyDateTime.HasValue)
             {
-                DateTime BuyDate = (DateTime)ReturnMessage.BuyDateTime;
-                DateTime AddExtraDays = BuyDate.AddDays(14);
-                DateTime ReturnDate = DateTime.Now;
-                if (AddExtraDays > ReturnDate)
+                var borrowDate = result.BuyDateTime.Value;
+                var dueDate = borrowDate.AddDays(14);
+                var returnDate = DateTime.Now;
+
+                if (returnDate > dueDate)
                 {
-                    int ExtraDays = (BuyDate - ReturnDate).Days;
-                    ReturnMessage.PayOrPenaltyMoney = 100 * ExtraDays;
+                    var extraDays = (returnDate - dueDate).Days;
+                    result.PayOrPenaltyMoney = 100 * extraDays;
                 }
-                return ReturnMessage;
+
+                return result;
             }
-            else
+
+            return new ReturnMessage
             {
-                return new ReturnMessage() { ReturnStatus = ReturnMessage.ReturnStatus, Message = ReturnMessage.Message };
-            }
+                ReturnStatus = result.ReturnStatus,
+                Message = result.Message
+            };
         }
 
         public async Task<IEnumerable<dynamic>> GetCustomerData()
         {
-            var CustomerListData = await EfMigration_.CustomerMaster.Select(row => new
+            var CustomerListData = await _dbContext.CustomerMaster.Select(row => new
             {
                 row.CustomerId,
                 row.CustomerName
@@ -93,7 +104,7 @@ namespace BorrowManagement.Repository
 
         public async Task<IEnumerable<dynamic>> GetBookData()
         {
-            var BookListData = await EfMigration_.BookMaster.Select(x => new
+            var BookListData = await _dbContext.BookMaster.Select(x => new
             {
                 x.BookId,
                 x.BookName

@@ -1,4 +1,4 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using BorrowManagement.Migration;
 using BorrowManagement.Models;
 using BorrowManagement.Service;
@@ -8,33 +8,29 @@ namespace BorrowManagement.Controllers
 {
     public class CustomerController : Controller
     {
-        public readonly ICustomerService CustomerService_;
-        public CustomerController(ICustomerService CustomerServices)
+        private readonly ICustomerService _customerService;
+
+        public CustomerController(ICustomerService customerService)
         {
-            CustomerService_ = CustomerServices;
+            _customerService = customerService;
         }
         public IActionResult CustomerUI()
         {
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> SaveCustomerData([FromBody]CustomerDto Customer)
+        public async Task<IActionResult> SaveCustomerData([FromBody] CustomerDto customer)
         {
             try
             {
-                var Reponse = await CustomerService_.ISaveCustomerData(Customer);
-                return Ok(new
-                {
-                    Success = true,
-                    Reponse = Response
-                });
+                var response = await _customerService.ISaveCustomerData(customer);
+                return Ok(response);
             }
             catch (Exception ex)
             {
                 return BadRequest(new
                 {
-                    Message = ex.Message,
-                    Status = 405
+                    Message = ex.Message
                 });
             }
         }

@@ -12,5 +12,6 @@ namespace BorrowManagement.Migration
         public DbSet<CustomerModel> CustomerMaster { get; set; }
         public DbSet<BookMaster> BookMaster { get; set; }
         public DbSet<BorrowMaster> BorrowMaster { get; set; }
+        public DbSet<LoginUpModel> LoginUp { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using BorrowManagement.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,10 +6,11 @@ namespace BorrowManagement.Controllers
 {
     public class BookController : Controller
     {
-        public readonly IBookService BookService_;
-        public BookController(IBookService Bookservice)
+        private readonly IBookService _bookService;
+
+        public BookController(IBookService bookService)
         {
-            BookService_ = Bookservice;
+            _bookService = bookService;
         }
         public IActionResult BookUI()
         {
@@ -17,16 +18,12 @@ namespace BorrowManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveBookData([FromBody] BookDto BookDto)
+        public async Task<IActionResult> SaveBookData([FromBody] BookDto bookDto)
         {
             try
             {
-                var response = await BookService_.SaveBook(BookDto);
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Data Save SuccessFully"
-                });
+                var response = await _bookService.SaveBook(bookDto);
+                return Ok(response);
             }
             catch (Exception ex)
             {

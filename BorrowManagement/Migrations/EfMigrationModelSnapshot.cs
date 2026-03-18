@@ -101,6 +101,48 @@ namespace BorrowManagement.Migrations
 
                     b.ToTable("CustomerMaster");
                 });
+
+            modelBuilder.Entity("BorrowManagement.Models.LoginUpModel", b =>
+                {
+                    b.Property<int>("LoginId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LoginId"));
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmailConfirmed")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IPaddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("LogupDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserDisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("LoginId");
+
+                    b.ToTable("LoginUp");
+                });
 #pragma warning restore 612, 618
         }
     }

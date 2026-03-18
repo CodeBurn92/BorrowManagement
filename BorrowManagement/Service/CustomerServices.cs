@@ -1,18 +1,19 @@
-﻿using BorrowManagement.Interface;
+using BorrowManagement.Interface;
 using BorrowManagement.Models;
 
 namespace BorrowManagement.Service
 {
     public class CustomerServices:ICustomerService
     {
-        public readonly ICustomerRepo CustomerRepo_;
-        public CustomerServices(ICustomerRepo CustomerRepo)
+        private readonly ICustomerRepo _customerRepo;
+
+        public CustomerServices(ICustomerRepo customerRepo)
         {
-            CustomerRepo_ = CustomerRepo;
+            _customerRepo = customerRepo;
         }
-        public async Task<int> ISaveCustomerData(CustomerDto Customer)
+        public async Task<int> ISaveCustomerData(CustomerDto customer)
         {
-            return await CustomerRepo_.ICustomerSave(Customer);
+            return await _customerRepo.ICustomerSave(customer);
         }
     }
 }
