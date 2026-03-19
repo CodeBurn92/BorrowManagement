@@ -46,6 +46,8 @@ builder.Services.AddScoped<IBookService, BookServices>();
 builder.Services.AddScoped<IBookRepo, BookRepository>();
 builder.Services.AddScoped<IBorrowService, BorrowService>();
 builder.Services.AddScoped<IBorrowRepo, BorrowRepo>();
+builder.Services.AddScoped<ILoginUpService, LoginUpService>();
+builder.Services.AddScoped<ILoginUpRepo, LoginUpRepository>();
 
 var app = builder.Build();
 
